@@ -52,145 +52,85 @@ function getInstantBattleMedals(vd){
 }
 
 const SCREENS={
-intro(){
-  const b=G.bat,sc=G.scenario;
-  const t1=b.t1,t2=b.t2;
-  // vmin-based sizes work on both portrait mobile and landscape desktop
-  const pkImg="width:min(80px,20vmin);height:min(80px,20vmin)";
-  const team1imgs=t1.map(pk=>`
-    <div style="text-align:center;flex:1;min-width:0;">
-      <img src="${su(pk.id)}" style="${pkImg};object-fit:contain;display:block;margin:0 auto;">
-      <div style="color:#fff;font-weight:800;font-size:min(.82rem,3.5vmin);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pk.name}</div>
-      <div style="margin-top:2px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;">${pk.types.map(t=>bdg(t)).join("")}</div>
-    </div>`).join("");
-  const team2imgs=t2.map(pk=>`
-    <div style="text-align:center;flex:1;min-width:0;">
-      <img src="${su(pk.id)}" style="${pkImg};object-fit:contain;display:block;margin:0 auto;">
-      <div style="color:#fff;font-weight:800;font-size:min(.82rem,3.5vmin);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pk.name}</div>
-      <div style="margin-top:2px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;">${pk.types.map(t=>bdg(t)).join("")}</div>
-    </div>`).join("");
-  startMusic();
-  if(typeof initCanvasScene==='function'){setTimeout(()=>initCanvasScene(sc?sc.name:'campo','intro-canvas'),30);}
-  return`<div style="position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;">
-    <canvas id="intro-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
-    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.65) 0%,rgba(0,0,0,.2) 50%,rgba(0,0,0,.75) 100%);"></div>
-    <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:min(16px,3%) min(12px,2%);">
-      <!-- Title -->
-      <div style="text-align:center;flex-shrink:0;">
-        <div style="display:inline-block;background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;font-family:'Roboto',sans-serif;font-weight:700;font-size:min(.95rem,4vmin);padding:7px 20px;border-radius:999px;letter-spacing:.15em;box-shadow:0 4px 20px rgba(245,158,11,.6);">⚡ ¡COMBATE POKÉMON! ⚡</div>
-        ${G.mode==="cpu"&&typeof getRivalQuote==="function"?`<div style="margin-top:10px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 16px;max-width:280px;margin-left:auto;margin-right:auto;"><div style="font-family:'Roboto',sans-serif;font-size:.7rem;color:rgba(255,255,255,.5);margin-bottom:4px;letter-spacing:.06em;">🤤 RIVAL DICE:</div><div style="font-family:'Roboto',sans-serif;font-size:.82rem;color:#fff;font-style:italic;line-height:1.4;">"${getRivalQuote('before')}"</div></div>`:""}
-      </div>
-      <!-- Cards - column on portrait, row on landscape -->
-      <div style="display:flex;flex-direction:${window.innerWidth<window.innerHeight?"column":"row"};align-items:stretch;flex:1;margin:min(10px,2%) 0;min-height:0;gap:${window.innerWidth<window.innerHeight?"8px":"0"};">
-        ${(()=>{
-          const portrait=window.innerWidth<window.innerHeight;
-          const vsEl=`<div style="${portrait?"display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:4px 0":"width:min(70px,12vmin);flex-shrink:0;display:flex;align-items:center;justify-content:center"}">
-            <div style="background:linear-gradient(135deg,#F59E0B,#EF4444);border-radius:50%;width:min(48px,9vmin);height:min(48px,9vmin);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(245,158,11,.9);border:2px solid rgba(255,255,255,.4);animation:vsSlam .7s cubic-bezier(.175,.885,.32,1.275) .7s both;">
-              <span style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(1.4rem,5.5vmin);color:#fff;">VS</span>
-            </div>
-          </div>`;
-          const card1=`<div style="flex:1;min-width:0;${portrait?"min-height:0":"height:100%"};animation:p1Slide .5s ease .2s both;">
-            <div style="background:rgba(0,0,0,.68);backdrop-filter:blur(14px);border-radius:14px;border:2px solid rgba(255,200,50,.5);padding:10px 12px;height:100%;box-sizing:border-box;display:flex;${portrait?"flex-direction:row;align-items:center;gap:10px":"flex-direction:column"}">
-              <div style="${portrait?"flex-shrink:0":"margin-bottom:8px"};display:flex;align-items:center;gap:6px;${portrait?"":"flex-shrink:0"}">
-                <span style="font-size:min(1.2rem,5vmin);">${A[G.p1.avatar]}</span>
-                <div><div style="color:#FCD34D;font-weight:900;font-size:min(.95rem,4vmin);white-space:nowrap;">${G.p1.name}</div>
-                <div style="color:rgba(255,255,255,.45);font-family:'Roboto',sans-serif;font-size:min(.6rem,2.4vmin);font-weight:600;letter-spacing:.04em;">ENTRENADOR</div></div>
-              </div>
-              <div style="display:flex;gap:${portrait?"8px":"4px"};align-items:center;${portrait?"flex:1;justify-content:space-around":"flex:1;align-items:flex-end"}">${team1imgs}</div>
-            </div>
-          </div>`;
-          const card2=`<div style="flex:1;min-width:0;${portrait?"min-height:0":"height:100%"};animation:p2Slide .5s ease .2s both;">
-            <div style="background:rgba(0,0,0,.68);backdrop-filter:blur(14px);border-radius:14px;border:2px solid rgba(96,165,250,.5);padding:10px 12px;height:100%;box-sizing:border-box;display:flex;${portrait?"flex-direction:row;align-items:center;gap:10px":"flex-direction:column"}">
-              <div style="${portrait?"flex-shrink:0":"margin-bottom:8px;justify-content:flex-end"};display:flex;align-items:center;gap:6px;${portrait?"":"flex-shrink:0;flex-direction:row-reverse"}">
-                <span style="font-size:min(1.2rem,5vmin);">${A[G.p2.avatar]}</span>
-                <div style="${portrait?"":"text-align:right"}"><div style="color:#93C5FD;font-weight:900;font-size:min(.95rem,4vmin);white-space:nowrap;">${G.p2.name}</div>
-                <div style="color:rgba(255,255,255,.45);font-family:'Roboto',sans-serif;font-size:min(.6rem,2.4vmin);font-weight:600;letter-spacing:.04em;">${G.p2.isCPU?"CPU":"ENTRENADOR"}</div></div>
-              </div>
-              <div style="display:flex;gap:${portrait?"8px":"4px"};align-items:center;${portrait?"flex:1;justify-content:space-around":"flex:1;align-items:flex-end"}">${team2imgs}</div>
-            </div>
-          </div>`;
-          return card1+vsEl+card2;
-        })()}
-      </div>
-      <!-- Bottom -->
-      <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0;">
-        <div style="background:rgba(0,0,0,.55);color:rgba(255,255,255,.65);font-size:min(.7rem,3vmin);font-weight:700;padding:3px 12px;border-radius:999px;letter-spacing:.08em;">${_scLabels[sc.name]||sc.name}</div>
-        <button onclick="sfxMenu();go('battle')" style="border:none;cursor:pointer;background:linear-gradient(135deg,#22C55E,#15803D);color:#fff;font-family:'Roboto',sans-serif;font-weight:700;font-size:min(.95rem,4vmin);padding:13px min(40px,8vmin);border-radius:999px;box-shadow:0 4px 25px rgba(34,197,94,.6);letter-spacing:.08em;transition:transform .1s;animation:battleIntro .6s ease 1.2s both;" onpointerdown="this.style.transform='scale(.94)'" onpointerup="this.style.transform='scale(1)'">⚔️ ¡INICIAR BATALLA!</button>
-      </div>
-    </div>
-  </div>`;
-},
   intro(){
     const b=G.bat,sc=G.scenario;
     const t1=b.t1,t2=b.t2;
     const portrait=window.innerWidth<window.innerHeight;
+    const vh=window.innerHeight;
+    const compact=vh<700; // extra compact for small phones
     const trainerCard=(player,isCpu,accent)=>{
+      const sz=compact?44:54;
       const badge=!isCpu&&player&&player.trainerId&&typeof trainerAvatarHtml==="function"
-        ?trainerAvatarHtml(player.trainerId,62)
-        :`<div style="width:62px;height:62px;border-radius:20px;background:linear-gradient(145deg,${accent},#0F172A);display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 22px ${accent}33;">${isCpu?'🤖':'🧑'}</div>`;
+        ?trainerAvatarHtml(player.trainerId,sz)
+        :`<div style="width:${sz}px;height:${sz}px;border-radius:14px;background:linear-gradient(145deg,${accent},#0F172A);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;flex-shrink:0;">${isCpu?'🤖':'🧑'}</div>`;
       return `<div style="display:flex;align-items:center;gap:12px;min-width:0;">${badge}<div style="min-width:0;">
         <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(1.45rem,4.8vmin);letter-spacing:.04em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${player.name}</div>
         <div style="font-family:'Roboto',sans-serif;font-size:min(.72rem,2.3vmin);font-weight:700;letter-spacing:.12em;color:${isCpu?'#93C5FD':'#FCD34D'};">${isCpu?'RIVAL CPU':'ENTRENADOR'}</div>
       </div></div>`;
     };
-    const monCard=(pk,accent)=>`<div style="position:relative;border-radius:20px;padding:14px 10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden;text-align:center;">
-      <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:84%;height:58%;background:radial-gradient(circle,${accent}22 0%,transparent 70%);pointer-events:none;"></div>
-      <div style="height:min(158px,25vh);display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:1;">
-        <img src="${su(pk.id)}" style="width:min(138px,24vmin);height:min(138px,24vmin);object-fit:contain;filter:drop-shadow(0 16px 26px ${accent}55);">
+    const imgSz=compact?`min(72px,18vw)`:portrait?`min(90px,22vw)`:`min(120px,18vmin)`;
+    const monCard=(pk,accent)=>`<div style="position:relative;border-radius:14px;padding:${compact?'8px 4px 6px':'10px 6px 8px'};background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);overflow:hidden;text-align:center;">
+      <div style="display:flex;align-items:flex-end;justify-content:center;height:${compact?'70px':portrait?'90px':'110px'};">
+        <img src="${su(pk.id)}" style="width:${imgSz};height:${imgSz};object-fit:contain;filter:drop-shadow(0 6px 12px ${accent}55);">
       </div>
-      <div style="position:relative;z-index:1;">
-        <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(1.12rem,3.8vmin);color:#fff;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${pk.name}</div>
-        <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:7px;">${pk.types.map(t=>bdg(t)).join("")}</div>
-      </div>
+      <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:${compact?'.72rem':'.82rem'};color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;">${pk.name}</div>
+      <div style="display:flex;justify-content:center;gap:2px;flex-wrap:wrap;margin-top:3px;">${pk.types.map(t=>bdg(t)).join("")}</div>
     </div>`;
     const quote=G.mode==="cpu"&&typeof getRivalQuote==="function"?getRivalQuote("before"):"";
     const leftMons=t1.map(pk=>monCard(pk,"#F59E0B")).join("");
     const rightMons=t2.map(pk=>monCard(pk,"#3B82F6")).join("");
     startMusic();
     if(typeof initCanvasScene==='function'){setTimeout(()=>initCanvasScene(sc?sc.name:'campo','intro-canvas'),30);}
+    const pad=compact?'8px 10px':'12px';
+    const gap=compact?'6px':'8px';
+    const vsSize=compact?'min(40px,9vmin)':'min(54px,10vmin)';
     return `<div style="position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;background:#020617;">
       <canvas id="intro-canvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
-      <div style="position:absolute;inset:0;background:
-        radial-gradient(circle at 50% 12%,rgba(245,158,11,.18) 0%,transparent 24%),
-        radial-gradient(circle at 50% 88%,rgba(59,130,246,.2) 0%,transparent 32%),
-        linear-gradient(180deg,rgba(2,6,23,.7) 0%,rgba(2,6,23,.18) 26%,rgba(0,0,0,.72) 100%);"></div>
-      <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:min(18px,3.2%) min(12px,2.2%);">
-        <div style="text-align:center;">
-          <div style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(1rem,4vmin);padding:10px 28px;border-radius:999px;letter-spacing:.12em;box-shadow:0 14px 34px rgba(245,158,11,.35),inset 0 1px 0 rgba(255,255,255,.22);">⚡ COMBATE POKÉMON ⚡</div>
-          ${quote?`<div style="margin:16px auto 0;max-width:min(600px,94%);background:linear-gradient(180deg,rgba(8,15,28,.96),rgba(4,9,19,.92));border:1px solid rgba(239,68,68,.22);border-radius:22px;padding:14px 18px;box-shadow:0 18px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.06);">
-            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;">
-              <span style="display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,#EF4444,#7C2D12);box-shadow:0 0 18px rgba(239,68,68,.3);font-size:.95rem;">🎙️</span>
-              <span style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(.98rem,3.4vmin);letter-spacing:.1em;color:#FCA5A5;">RIVAL DICE</span>
-            </div>
-            <div style="font-family:'Roboto',sans-serif;font-size:min(1rem,3.45vmin);color:#fff;font-style:italic;line-height:1.55;text-shadow:0 2px 10px rgba(0,0,0,.42);">"${quote}"</div>
-          </div>`:""}
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,.75) 0%,rgba(2,6,23,.2) 40%,rgba(0,0,0,.8) 100%);"></div>
+      <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:${pad};gap:${gap};overflow:hidden;">
+
+        <!-- HEADER -->
+        <div style="flex-shrink:0;text-align:center;">
+          <div style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(.9rem,4vmin);padding:6px 18px;border-radius:999px;letter-spacing:.1em;">⚡ COMBATE POKÉMON ⚡</div>
+          ${quote?`<div style="margin-top:${compact?'5px':'7px'};background:rgba(8,15,28,.9);border:1px solid rgba(239,68,68,.22);border-radius:12px;padding:${compact?'6px 10px':'8px 12px'};">
+            <div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:3px;"><span style="font-size:.75rem;">🎙️</span><span style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(.78rem,3vmin);letter-spacing:.08em;color:#FCA5A5;">RIVAL DICE</span></div>
+            <div style="font-family:'Roboto',sans-serif;font-size:min(.78rem,3.1vmin);color:#fff;font-style:italic;line-height:1.35;">"${quote}"</div>
+          </div>`:''}
         </div>
-        <div style="display:grid;grid-template-columns:${portrait?'1fr':'1fr auto 1fr'};align-items:stretch;gap:${portrait?'14px':'18px'};flex:1;margin:min(14px,2.5%) 0;min-height:0;">
-          <div style="animation:p1Slide .5s ease .2s both;">
-            <div style="height:100%;background:linear-gradient(180deg,rgba(12,18,32,.88),rgba(5,10,20,.92));border:2px solid rgba(245,158,11,.42);border-radius:26px;padding:14px 14px 18px;box-shadow:0 22px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05);display:flex;flex-direction:column;">
-              ${trainerCard(G.p1,false,'#F59E0B')}
-              <div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;">${leftMons}</div>
+
+        <!-- EQUIPOS -->
+        <div style="flex:1;min-height:0;display:flex;flex-direction:${portrait?'column':'row'};gap:${gap};align-items:stretch;">
+
+          <!-- EQUIPO 1 -->
+          <div style="flex:1;min-height:0;min-width:0;animation:p1Slide .4s ease .1s both;">
+            <div style="height:100%;background:rgba(12,18,32,.85);border:2px solid rgba(245,158,11,.4);border-radius:16px;padding:${compact?'7px':'9px'};display:flex;flex-direction:${portrait?'row':'column'};align-items:${portrait?'center':'stretch'};gap:${compact?'6px':'8px'};">
+              <div style="flex-shrink:0;">${trainerCard(G.p1,false,'#F59E0B')}</div>
+              <div style="flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${compact?'3px':'5px'};align-content:start;">${leftMons}</div>
             </div>
           </div>
-          <div style="${portrait?'display:flex;justify-content:center;align-items:center;min-height:92px;':'width:min(116px,14vmin);display:flex;justify-content:center;align-items:center;'}">
-            <div style="position:relative;display:flex;align-items:center;justify-content:center;">
-              <div style="position:absolute;width:min(114px,15vmin);height:min(114px,15vmin);border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.28) 0%,transparent 70%);filter:blur(8px);"></div>
-              <div style="width:min(90px,12vmin);height:min(90px,12vmin);border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.34) 0%,transparent 28%),linear-gradient(135deg,#F59E0B,#EF4444);display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,.22);box-shadow:0 0 0 12px rgba(245,158,11,.08),0 0 38px rgba(245,158,11,.42);animation:vsSlam .7s cubic-bezier(.175,.885,.32,1.275) .45s both;">
-                <span style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(2rem,5.8vmin);color:#fff;letter-spacing:.06em;text-shadow:0 3px 12px rgba(0,0,0,.35);">VS</span>
-              </div>
+
+          <!-- VS -->
+          <div style="flex-shrink:0;display:flex;justify-content:center;align-items:center;${portrait?'padding:2px 0;':''}">
+            <div style="width:${vsSize};height:${vsSize};border-radius:50%;background:linear-gradient(135deg,#F59E0B,#EF4444);display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(245,158,11,.5);animation:vsSlam .6s cubic-bezier(.175,.885,.32,1.275) .3s both;">
+              <span style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(1.3rem,5vmin);color:#fff;">VS</span>
             </div>
           </div>
-          <div style="animation:p2Slide .5s ease .2s both;">
-            <div style="height:100%;background:linear-gradient(180deg,rgba(12,18,32,.88),rgba(5,10,20,.92));border:2px solid rgba(96,165,250,.42);border-radius:26px;padding:14px 14px 18px;box-shadow:0 22px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.05);display:flex;flex-direction:column;">
-              ${trainerCard(G.p2,!G.p2.trainerId,'#3B82F6')}
-              <div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;">${rightMons}</div>
+
+          <!-- EQUIPO 2 -->
+          <div style="flex:1;min-height:0;min-width:0;animation:p2Slide .4s ease .1s both;">
+            <div style="height:100%;background:rgba(12,18,32,.85);border:2px solid rgba(96,165,250,.4);border-radius:16px;padding:${compact?'7px':'9px'};display:flex;flex-direction:${portrait?'row-reverse':'column'};align-items:${portrait?'center':'stretch'};gap:${compact?'6px':'8px'};">
+              <div style="flex-shrink:0;">${trainerCard(G.p2,!G.p2.trainerId,'#3B82F6')}</div>
+              <div style="flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${compact?'3px':'5px'};align-content:start;">${rightMons}</div>
             </div>
           </div>
         </div>
-        <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-          <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(2,6,23,.72);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.72);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(.8rem,3vmin);padding:6px 16px;border-radius:999px;letter-spacing:.12em;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);">ARENA • ${(_scLabels[sc.name]||sc.name).toUpperCase()}</div>
-          <button onclick="sfxMenu();go('battle')" style="border:none;cursor:pointer;background:linear-gradient(135deg,#4F8DFF,#1D4ED8 56%,#2563EB);color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(1.18rem,4.5vmin);padding:16px min(54px,11vmin);border-radius:20px;box-shadow:0 16px 38px rgba(37,99,235,.36),inset 0 1px 0 rgba(255,255,255,.24);letter-spacing:.08em;transition:transform .1s,filter .1s;animation:battleIntro .6s ease 1s both;" onpointerdown="this.style.transform='scale(.96)';this.style.filter='brightness(.94)'" onpointerup="this.style.transform='scale(1)';this.style.filter='brightness(1)'">⚔️ INICIAR BATALLA</button>
+
+        <!-- BOTÓN — siempre visible -->
+        <div style="flex-shrink:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;padding-bottom:${compact?'2px':'6px'};">
+          <div style="color:rgba(255,255,255,.45);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(.68rem,2.6vmin);letter-spacing:.1em;">ARENA • ${(_scLabels[sc.name]||sc.name).toUpperCase()}</div>
+          <button onclick="sfxMenu();go('battle')" style="border:none;cursor:pointer;background:linear-gradient(135deg,#4F8DFF,#1D4ED8 56%,#2563EB);color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:min(1rem,4.5vmin);padding:${compact?'11px 28px':'13px 36px'};border-radius:14px;box-shadow:0 8px 24px rgba(37,99,235,.4);letter-spacing:.08em;animation:battleIntro .5s ease .8s both;transition:transform .1s,filter .1s;" onpointerdown="this.style.transform='scale(.96)';this.style.filter='brightness(.9)'" onpointerup="this.style.transform='scale(1)';this.style.filter='brightness(1)'">⚔️ INICIAR BATALLA</button>
         </div>
+
       </div>
     </div>`;
   },
